@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiTienda | Catálogo</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <span class="nav-logo">🛍 MiTienda</span>
+
+    <div class="nav-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="buscador" placeholder="Buscar productos...">
+    </div>
+
+    <div class="nav-actions">
+      <a href="cart.html" class="cart-btn">
+        🛒 Carrito
+        <span class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ── CONTENIDO ── -->
+  <div class="container">
+
+    <!-- Filtros por categoría -->
+    <div class="filters-bar">
+      <span>Categoría:</span>
+      <button class="filter-btn active" data-cat="">Todas</button>
+      <button class="filter-btn" data-cat="1">📱 Electrónica</button>
+      <button class="filter-btn" data-cat="2">👕 Ropa</button>
+      <button class="filter-btn" data-cat="3">🏠 Hogar</button>
+    </div>
+
+    <!-- Grid de productos (llenado por app.js) -->
+    <div class="products-grid" id="productos-grid">
+      <div class="state-msg">
+        <div class="icon">⏳</div>
+        <p>Cargando productos...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

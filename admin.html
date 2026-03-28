@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiTienda | Admin</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    /* ── Admin-specific styles ── */
+    .admin-layout { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+
+    .admin-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px; flex-wrap: wrap; gap: 12px;
+    }
+    .admin-title { font-family: var(--font-head); font-size: 1.8rem; font-weight: 700; }
+    .admin-title span { color: var(--accent); }
+
+    .btn-new {
+      padding: 10px 22px; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; font-family: var(--font-body);
+      font-size: .9rem; font-weight: 600; cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .btn-new:hover { background: var(--accent-h); transform: translateY(-1px); }
+
+    /* ── Products table ── */
+    .products-table {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th {
+      text-align: left; padding: 12px 16px;
+      background: var(--surface2); color: var(--muted);
+      font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    .prod-img {
+      width: 52px; height: 52px; border-radius: 8px;
+      object-fit: cover; background: var(--surface2);
+    }
+    .prod-name { font-weight: 600; color: var(--text); }
+    .prod-cat  { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+    .badge-activo   { background: rgba(45,106,79,.12);  color: var(--accent);  padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:600; }
+    .badge-inactivo { background: rgba(230,57,70,.12);  color: var(--error);   padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:600; }
+
+    .action-btns { display: flex; gap: 6px; }
+    .btn-edit {
+      padding: 6px 14px; border-radius: 6px; font-size: .78rem; font-weight: 500;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text); cursor: pointer; transition: all .15s;
+    }
+    .btn-edit:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-del {
+      padding: 6px 14px; border-radius: 6px; font-size: .78rem; font-weight: 500;
+      border: 1px solid rgba(230,57,70,.3); background: rgba(230,57,70,.06);
+      color: var(--error); cursor: pointer; transition: all .15s;
+    }
+    .btn-del:hover { background: rgba(230,57,70,.15); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+      padding: 28px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      animation: modalIn .25s ease;
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .modal-title { font-family:var(--font-head); font-size:1.2rem; font-weight:700; }
+    .modal-close { background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--muted); line-height:1; padding:4px; }
+    .modal-close:hover { color:var(--text); }
+
+    .modal .field { margin-bottom: 14px; }
+    .modal .field label { display:block; font-size:.78rem; color:var(--muted); font-weight:500; margin-bottom:5px; }
+    .modal .field input,
+    .modal .field textarea,
+    .modal .field select {
+      width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:8px;
+      background:var(--surface2); color:var(--text);
+      font-family:var(--font-body); font-size:.88rem; outline:none;
+      transition:border-color .2s;
+    }
+    .modal .field input:focus,
+    .modal .field textarea:focus,
+    .modal .field select:focus { border-color:var(--accent); }
+    .modal .field textarea { resize:vertical; min-height:80px; }
+    .modal .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+    /* Image preview */
+    .img-preview-wrap { margin-top: 8px; }
+    .img-preview {
+      width: 100%; height: 160px; border-radius: 8px;
+      object-fit: cover; background: var(--surface2);
+      border: 1px solid var(--border); display: none;
+    }
+    .img-preview.visible { display: block; }
+    .img-hint { font-size: .75rem; color: var(--muted); margin-top: 6px; }
+
+    /* Nombre del archivo esperado */
+    .img-filename {
+      display: inline-block; margin-top: 6px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px;
+      font-family: monospace; font-size: .8rem; color: var(--accent);
+    }
+
+    .modal-footer { display:flex; gap:10px; margin-top:20px; }
+    .btn-save {
+      flex:1; padding:12px; background:var(--accent); color:#fff;
+      border:none; border-radius:8px; font-family:var(--font-body);
+      font-size:.9rem; font-weight:600; cursor:pointer; transition:background .2s;
+    }
+    .btn-save:hover { background:var(--accent-h); }
+    .btn-save:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-cancel {
+      padding:12px 20px; border:1px solid var(--border); border-radius:8px;
+      background:none; color:var(--muted); cursor:pointer; font-family:var(--font-body);
+      font-size:.9rem; transition:all .2s;
+    }
+    .btn-cancel:hover { border-color:var(--text); color:var(--text); }
+
+    /* Alert */
+    .alert {
+      padding:12px 16px; border-radius:8px; font-size:.85rem;
+      margin-bottom:20px; display:none; border:1px solid;
+    }
+    .alert-ok    { background:rgba(45,106,79,.08);  border-color:rgba(45,106,79,.3);  color:var(--accent); }
+    .alert-error { background:rgba(230,57,70,.08); border-color:rgba(230,57,70,.3); color:var(--error); }
+    .alert.show { display:block; animation:fadeIn .3s ease; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    .empty-table { text-align:center; padding:48px; color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">🛍 MiTienda</a>
+    <div style="font-size:.85rem;color:var(--muted)">Panel de Administración</div>
+    <a href="index.html" class="cart-btn" style="background:var(--surface2);color:var(--text);border:1px solid var(--border)">
+      ← Ver tienda
+    </a>
+  </nav>
+
+  <div class="admin-layout">
+
+    <div class="admin-header">
+      <div class="admin-title">🗃 <span>Productos</span></div>
+      <button class="btn-new" onclick="abrirModal()">+ Nuevo producto</button>
+    </div>
+
+    <!-- Alert global -->
+    <div class="alert" id="alert"></div>
+
+    <!-- Tabla de productos -->
+    <div class="products-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Imagen</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr><td colspan="7" class="empty-table">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /admin-layout -->
+
+  <!-- ── MODAL: Crear / Editar producto ── -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Nuevo producto</div>
+        <button class="modal-close" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="prod-id">
+
+      <div class="field">
+        <label>Nombre del producto *</label>
+        <input type="text" id="prod-nombre" placeholder="Ej: Auriculares Bluetooth" maxlength="255">
+      </div>
+
+      <div class="field">
+        <label>Descripción</label>
+        <textarea id="prod-desc" placeholder="Descripción del producto..."></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Precio (MXN) *</label>
+          <input type="number" id="prod-precio" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label>Stock *</label>
+          <input type="number" id="prod-stock" placeholder="0" min="0" step="1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Categoría *</label>
+        <select id="prod-cat">
+          <option value="1">📱 Electrónica</option>
+          <option value="2">👕 Ropa</option>
+          <option value="3">🏠 Hogar</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Estado</label>
+        <select id="prod-activo">
+          <option value="1">✅ Activo (visible en tienda)</option>
+          <option value="0">❌ Inactivo (oculto)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Imagen del producto</label>
+        <input type="file" id="prod-img" accept="image/jpeg,image/png,image/webp,image/gif">
+        <div class="img-preview-wrap">
+          <img class="img-preview" id="img-preview" src="" alt="Vista previa">
+          <p class="img-hint">JPG, PNG, WebP o GIF · máx 3 MB</p>
+          <div id="img-filename-hint" style="display:none">
+            Nombre que tendrá el archivo: <span class="img-filename" id="img-filename"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-save" id="btn-save" onclick="guardar()">Guardar</button>
+        <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  'use strict';
+
+  const CATEGORIAS = { 1:'Electrónica', 2:'Ropa', 3:'Hogar' };
+
+  // ── Prevenir XSS ──────────────────────────────────
+  const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // ── Alert helper ──────────────────────────────────
+  function showAlert(msg, type = 'ok') {
+    const el = document.getElementById('alert');
+    el.className = `alert alert-${type} show`;
+    el.textContent = msg;
+    setTimeout(() => el.classList.remove('show'), 4000);
+  }
+
+  // ── Cargar productos ──────────────────────────────
+  async function cargarProductos() {
+    const tbody = document.getElementById('tabla-body');
+    try {
+      const res  = await fetch('api/admin.php');
+      const rows = await res.json();
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-table">No hay productos aún. ¡Crea el primero!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(p => `
+        <tr>
+          <td>
+            <img class="prod-img"
+                 src="${esc(p.imagen_url)}"
+                 alt="${esc(p.nombre)}"
+                 onerror="this.src='https://via.placeholder.com/52x52?text=?'">
+          </td>
+          <td>
+            <div class="prod-name">${esc(p.nombre)}</div>
+            <div class="prod-cat">${esc(p.descripcion?.substring(0,50) || '')}${(p.descripcion?.length||0)>50?'…':''}</div>
+          </td>
+          <td>${esc(CATEGORIAS[p.categoria_id] || '—')}</td>
+          <td><strong>$${parseFloat(p.precio).toFixed(2)}</strong></td>
+          <td>${esc(p.stock)}</td>
+          <td>
+            <span class="${p.activo == 1 ? 'badge-activo' : 'badge-inactivo'}">
+              ${p.activo == 1 ? 'Activo' : 'Inactivo'}
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-edit" onclick='editarProducto(${JSON.stringify(p)})'>✏ Editar</button>
+              <button class="btn-del"  onclick="eliminarProducto(${p.id}, '${esc(p.nombre)}')">🗑 Borrar</button>
+            </div>
+          </td>
+        </tr>`
+      ).join('');
+
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-table">Error cargando productos.</td></tr>';
+    }
+  }
+
+  // ── Modal ─────────────────────────────────────────
+  function abrirModal(titulo = 'Nuevo producto') {
+    document.getElementById('modal-title').textContent = titulo;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    limpiarForm();
+  }
+
+  function limpiarForm() {
+    document.getElementById('prod-id').value     = '';
+    document.getElementById('prod-nombre').value = '';
+    document.getElementById('prod-desc').value   = '';
+    document.getElementById('prod-precio').value = '';
+    document.getElementById('prod-stock').value  = '';
+    document.getElementById('prod-cat').value    = '1';
+    document.getElementById('prod-activo').value = '1';
+    document.getElementById('prod-img').value    = '';
+    document.getElementById('img-preview').classList.remove('visible');
+    document.getElementById('img-filename-hint').style.display = 'none';
+  }
+
+  // ── Preview de imagen y nombre de archivo esperado ─
+  document.getElementById('prod-img').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    // Preview visual
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('img-preview');
+      preview.src = e.target.result;
+      preview.classList.add('visible');
+    };
+    reader.readAsDataURL(file);
+
+    // Mostrar cómo quedará el nombre en el servidor
+    actualizarNombreArchivo();
+  });
+
+  document.getElementById('prod-nombre').addEventListener('input', actualizarNombreArchivo);
+
+  function actualizarNombreArchivo() {
+    const nombre = document.getElementById('prod-nombre').value.trim();
+    const file   = document.getElementById('prod-img').files[0];
+    if (!nombre) return;
+
+    // Simular el slug que genera el servidor
+    const slug = nombre.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // quitar acentos
+      .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+    const ext = file ? file.name.split('.').pop().toLowerCase() : 'jpg';
+    document.getElementById('img-filename').textContent = `img/${slug}.${ext}`;
+    document.getElementById('img-filename-hint').style.display = 'block';
+  }
+
+  // ── Editar: rellenar formulario ───────────────────
+  function editarProducto(p) {
+    document.getElementById('prod-id').value     = p.id;
+    document.getElementById('prod-nombre').value = p.nombre;
+    document.getElementById('prod-desc').value   = p.descripcion || '';
+    document.getElementById('prod-precio').value = p.precio;
+    document.getElementById('prod-stock').value  = p.stock;
+    document.getElementById('prod-cat').value    = p.categoria_id;
+    document.getElementById('prod-activo').value = p.activo;
+
+    if (p.imagen_url) {
+      const preview = document.getElementById('img-preview');
+      preview.src = p.imagen_url;
+      preview.classList.add('visible');
+    }
+
+    abrirModal('Editar producto');
+  }
+
+  // ── Guardar (crear o editar) ──────────────────────
+  async function guardar() {
+    const btn    = document.getElementById('btn-save');
+    const id     = document.getElementById('prod-id').value;
+    const nombre = document.getElementById('prod-nombre').value.trim();
+    const precio = document.getElementById('prod-precio').value;
+    const stock  = document.getElementById('prod-stock').value;
+    const catId  = document.getElementById('prod-cat').value;
+
+    if (!nombre || !precio || stock === '') {
+      showAlert('Completa todos los campos obligatorios (*).', 'error'); return;
+    }
+
+    btn.disabled    = true;
+    btn.textContent = 'Guardando...';
+
+    try {
+      if (!id) {
+        // ── CREAR con FormData (para subir imagen) ──
+        const form = new FormData();
+        form.append('nombre',       nombre);
+        form.append('descripcion',  document.getElementById('prod-desc').value.trim());
+        form.append('precio',       precio);
+        form.append('stock',        stock);
+        form.append('categoria_id', catId);
+
+        const imgFile = document.getElementById('prod-img').files[0];
+        if (imgFile) form.append('imagen', imgFile);
+
+        const res  = await fetch('api/admin.php', { method: 'POST', body: form });
+        const data = await res.json();
+
+        if (data.ok) {
+          showAlert(`Producto "${nombre}" creado correctamente.`);
+          cerrarModal();
+          cargarProductos();
+        } else {
+          showAlert(data.error || 'Error al crear.', 'error');
+        }
+
+      } else {
+        // ── EDITAR vía JSON (sin cambiar imagen) ──
+        const body = {
+          id, nombre,
+          descripcion:  document.getElementById('prod-desc').value.trim(),
+          precio:       parseFloat(precio),
+          stock:        parseInt(stock),
+          categoria_id: parseInt(catId),
+          activo:       parseInt(document.getElementById('prod-activo').value),
+        };
+
+        const res  = await fetch('api/admin.php', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          showAlert(`Producto "${nombre}" actualizado.`);
+          cerrarModal();
+          cargarProductos();
+        } else {
+          showAlert(data.error || 'Error al actualizar.', 'error');
+        }
+      }
+
+    } catch(e) {
+      showAlert('Error de conexión: ' + e.message, 'error');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Guardar';
+    }
+  }
+
+  // ── Eliminar ──────────────────────────────────────
+  async function eliminarProducto(id, nombre) {
+    if (!confirm(`¿Eliminar "${nombre}"?\nEsta acción no se puede deshacer.`)) return;
+
+    try {
+      const res  = await fetch('api/admin.php', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        showAlert(`Producto "${nombre}" eliminado.`);
+        cargarProductos();
+      } else {
+        showAlert(data.error || 'Error al eliminar.', 'error');
+      }
+    } catch(e) {
+      showAlert('Error de conexión.', 'error');
+    }
+  }
+
+  // Cerrar modal al click fuera
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) cerrarModal();
+  });
+
+  // Iniciar
+  cargarProductos();
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiTienda | Carrito</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">🛍 MiTienda</a>
+    <div class="nav-actions">
+      <a href="cart.html" class="cart-btn">
+        🛒 Carrito
+        <span class="cart-count">0</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ── LAYOUT ── -->
+  <div class="container">
+    <div class="cart-layout">
+
+      <!-- ── COLUMNA IZQUIERDA: Items ── -->
+      <div>
+        <h1 class="section-title">Tu carrito</h1>
+
+        <!-- Mensaje carrito vacío -->
+        <div class="cart-empty" id="cart-empty" style="display:none">
+          <div class="icon">🛒</div>
+          <p>Tu carrito está vacío.</p>
+          <a href="index.html" class="btn-back">Ver productos</a>
+        </div>
+
+        <!-- Lista de items (llenada por app.js) -->
+        <div class="cart-items" id="cart-items"></div>
+      </div>
+
+      <!-- ── COLUMNA DERECHA: Resumen + Checkout ── -->
+      <div id="order-summary" style="display:none">
+        <div class="order-summary">
+
+          <!-- Resumen de orden -->
+          <div class="summary-title">Resumen del pedido</div>
+          <div class="summary-row">
+            <span>Productos</span>
+            <span id="summary-items">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Envío</span>
+            <span id="summary-envio">Gratis</span>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="summary-total">$0.00 MXN</span>
+          </div>
+
+          <!-- ── FORMULARIO DE CHECKOUT ── -->
+          <div class="checkout-form">
+
+            <!-- Datos del cliente -->
+            <div class="form-title">📋 Datos de contacto</div>
+            <div class="field">
+              <label for="nombre">Nombre completo</label>
+              <input type="text" id="nombre" placeholder="Tu nombre" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="email">Correo electrónico</label>
+              <input type="email" id="email" placeholder="tu@email.com" autocomplete="email">
+            </div>
+
+            <!-- Método de pago -->
+            <div class="form-title" style="margin-top:20px">💳 Método de pago</div>
+            <div class="pay-methods">
+              <!-- Patrón Strategy: el método seleccionado determina la estrategia en el servidor -->
+              <label class="pay-method selected">
+                <input type="radio" name="metodo" value="tarjeta" checked>
+                <div class="pm-icon">💳</div>
+                <div class="pm-label">Tarjeta</div>
+              </label>
+              <label class="pay-method">
+                <input type="radio" name="metodo" value="transferencia">
+                <div class="pm-icon">🏦</div>
+                <div class="pm-label">Transferencia</div>
+              </label>
+            </div>
+
+            <!-- Campos de tarjeta -->
+            <div id="card-fields">
+              <div class="field">
+                <label for="card-num">Número de tarjeta</label>
+                <input type="text" id="card-num" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number">
+              </div>
+              <div class="field">
+                <label for="card-name">Nombre en la tarjeta</label>
+                <input type="text" id="card-name" placeholder="NOMBRE APELLIDO" autocomplete="cc-name">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="card-exp">Vencimiento</label>
+                  <input type="text" id="card-exp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+                </div>
+                <div class="field">
+                  <label for="card-cvv">CVV</label>
+                  <input type="text" id="card-cvv" placeholder="123" maxlength="4" autocomplete="cc-csc">
+                </div>
+              </div>
+            </div>
+
+            <!-- Info de transferencia -->
+            <div id="transfer-info">
+              <div class="transfer-box">
+                <strong>¿Cómo funciona la transferencia?</strong>
+                Al confirmar tu orden recibirás una referencia SPEI.
+                Realiza la transferencia desde tu banco y tu pedido
+                se procesará en 1–2 horas hábiles.
+              </div>
+            </div>
+
+            <!-- Botón de pago -->
+            <button class="btn-checkout" id="btn-checkout">
+              <span class="lbl">Confirmar y pagar</span>
+              <span class="spinner"></span>
+            </button>
+
+            <!-- Resultado del checkout (mostrado por app.js) -->
+            <div class="result" id="checkout-result"></div>
+
+          </div><!-- /checkout-form -->
+        </div><!-- /order-summary -->
+      </div>
+
+    </div><!-- /cart-layout -->
+  </div><!-- /container -->
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
